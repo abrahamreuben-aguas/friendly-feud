@@ -29,7 +29,9 @@ Open **Game editor** to edit the rounds, choose their modes and multipliers, and
 
 ## Connect a TV or tablet
 
-Start the Node server and keep your laptop awake with the host console open. Connect the TV or tablet to the same network and choose **Share player link** in the host console. Copy the link for the laptop’s Wi-Fi or Ethernet address and open it in the other device’s browser. Use the fullscreen icon on that device. The link is view-only and receives the current board as soon as it opens or reconnects. Audio plays through the laptop.
+Start the Node server and keep the host console open. Choose **Share player link** in the host console. The dialog provides a TV display link and a player join link. Send the join link to players; they enter a name and then watch the live board. The host sees joined names in the sharing dialog. Players cannot change scores or reveal answers. Audio plays through the host device.
+
+When the app is deployed online, open it using its public URL and use the same sharing dialog. Players can connect over the internet. For local play, connect the TV or tablet to the same network and choose the link for the laptop’s Wi-Fi or Ethernet address.
 
 If the device cannot connect, confirm both devices can reach each other on the local network, choose the correct address if the laptop has several, and allow incoming connections to the game server port. Guest Wi-Fi can isolate devices. A localhost address only works on the laptop itself.
 
@@ -43,6 +45,8 @@ Under **Game editor → Sound effects**, select a short MP3, WAV, Ogg, or M4A fi
 
 ## Deploy
 
-For cross-device links, deploy this directory to a single Node.js 20+ service and use `npm start`. The server listens on the configured `PORT` (default 4173). Serve the site and its `/api/live` endpoints from the same origin at the site root. For internet hosting, use HTTPS and configure any reverse proxy to pass through streaming responses without buffering. Use the public hostname when opening the host console to generate public display links.
+For online rooms, deploy this directory to a single Node.js 20+ service and use `npm start`. A `render.yaml` Blueprint is included for Render's free web service: connect the GitHub repository in Render, create a Blueprint from it, and open the resulting HTTPS URL as host. The server listens on the configured `PORT` (default 4173). Serve the site and its `/api/live` endpoints from the same origin at the site root. Configure any reverse proxy to pass through streaming responses without buffering.
+
+The host's game configuration and progress remain in that browser's local storage. The server keeps live room boards and joined names in memory; they reset on a server restart or after 24 hours without host updates. Keep one server instance and the host tab open during a game. A persistent database and host accounts would be needed for games that survive restarts or for hosting from a new device.
 
 For same-browser play only, publish `index.html`, `styles.css`, `app.js`, `live.js`, `game.js`, and the `assets/` directory together on a static host. No build step is required.

@@ -1,5 +1,5 @@
 import { normalize, number, strikesForTeam } from './game.js';
-import { createHash } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { networkInterfaces } from 'node:os';
 
 const rooms = new Map();
@@ -53,18 +53,42 @@ export async function serveLive(req, res, url) {
         adjustments: [0, 1].map(i => number(state.adjustments[i], -1e12, 1e12)),
       });
     } catch { return res.writeHead(400).end(); }
-    room ??= { clients: new Set() };
+    room ??= { clients: new Set(), players: new Map() };
     room.updated = Date.now();
     room.payload = payload;
     rooms.set(id, room);
     for (const client of room.clients) client.write('data: ' + payload + '\n\n');
     const addresses = Object.values(networkInterfaces()).flat()
       .filter(item => item?.family === 'IPv4' && !item.internal).map(item => item.address);
-    return res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ id, addresses }));
+    return res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ id, addresses, players: [...room.players.values()] }));
+  }
+  const playerRoom = /^\/api\/live\/([a-f0-9]{16})\/players$/.exec(url.pathname)?.[1];
+  if (playerRoom) {
+    const room = rooms.get(playerRoom);
+    if (!room) return res.writeHead(404).end();
+    if (req.method === 'GET') {
+      const secret = /^Bearer ([a-f0-9]{48})$/.exec(req.headers.authorization || '')?.[1];
+      if (!secret || createHash('sha256').update(secret).digest('hex').slice(0, 16) !== playerRoom) return res.writeHead(401).end();
+      return res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ players: [...room.players.values()] }));
+    }
+    if (req.method !== 'POST') return res.writeHead(405).end();
+    let body = '';
+    for await (const chunk of req) {
+      body += chunk;
+      if (body.length > 1024) return res.writeHead(413).end();
+    }
+    let name;
+    try { name = JSON.parse(body).name.trim().slice(0, 32); } catch { return res.writeHead(400).end(); }
+    if (!name) return res.writeHead(400).end();
+    if (room.players.size >= 64) return res.writeHead(503).end();
+    const playerId = randomBytes(12).toString('hex');
+    room.players.set(playerId, { name, joined: Date.now() });
+    return res.writeHead(201, { 'Content-Type': 'application/json' }).end(JSON.stringify({ playerId }));
   }
   const id = /^\/api\/live\/([a-f0-9]{16})$/.exec(url.pathname)?.[1];
   const room = rooms.get(id);
-  if (req.method !== 'GET' || !room) return res.writeHead(404).end();
+  if (!room) return res.writeHead(404).end();
+  if (req.method !== 'GET') return res.writeHead(405).end();
   if (room.clients.size >= 32) return res.writeHead(503).end();
   res.writeHead(200, { 'Content-Type': 'text/event-stream', 'X-Accel-Buffering': 'no' });
   room.clients.add(res);

@@ -31,6 +31,7 @@ export function livePublisher(getSession, onProblem) {
     }).finally(() => { inFlight = null; });
     return inFlight;
   }
+  setInterval(() => { if (secret) update()?.catch(() => {}); }, 4 * 60 * 1000);
   return {
     update() { update()?.catch(() => onProblem('Player link offline. Retrying…')); },
     async share() {

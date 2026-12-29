@@ -18,6 +18,15 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--page); color: var(--text); }
+.join-room { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: radial-gradient(circle at 50% 20%, #203d84, #080d24 70%); }
+.join-card { width: min(100%, 440px); display: grid; gap: 18px; padding: 32px; text-align: center; border: 2px solid var(--accent); border-radius: 24px; background: #111c43; box-shadow: 0 0 40px #315cd680; }
+.join-logo { width: min(100%, 300px); justify-self: center; mask-image: radial-gradient(ellipse, #000 55%, transparent 76%); }
+.join-card p { color: #c8d5f2; }
+.join-card form { display: grid; gap: 14px; text-align: left; }
+.join-card label, #share-dialog label { display: grid; gap: 7px; }
+.join-card input, #share-dialog .join-link { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid #526aa4; border-radius: 8px; color: #fff; background: #17264e; }
+.join-card .primary { min-height: 48px; }
+#share-dialog .join-link { margin-bottom: 12px; }
 button, input, select { font: inherit; }
 button { cursor: pointer; color: inherit; background: none; border: 1px solid transparent; border-radius: 8px; }
 button:disabled { opacity: .38; cursor: default; }

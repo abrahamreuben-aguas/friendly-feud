@@ -4,6 +4,7 @@ import { moveRound, strikesForTeam, selectStrikeTeam, bundledAudio, sample, norm
 const key = 'friendly-feud-session-v1';
 const app = document.querySelector('#app');
 const params = new URLSearchParams(location.search);
+const joining = params.has('join');
 const remote = params.has('room');
 const player = remote || params.has('display');
 const channel = !remote && typeof BroadcastChannel === 'function' ? new BroadcastChannel(key) : null;
@@ -348,7 +349,7 @@ function host() {
     button('adjust', '+', '', 'data-team="' + i + '" data-delta="1" aria-label="Add one point to team ' + (i + 1) + '"') +
     '</div></div>' + strikeControls(live, i) + '</div>').join('');
   return '<main class="workspace"><div class="page-heading"><div><h1>Host console</h1><p>Run your game and manage the live board.</p></div>' +
-    '<div class="actions">' + button('share', icon('screen') + ' Share player link', 'secondary') + button('display', icon('external') + ' Open player display', 'primary') + '</div></div>' +
+    '<div class="actions">' + button('share', icon('screen') + ' Create / invite room', 'secondary') + button('display', icon('external') + ' Open player display', 'primary') + '</div></div>' +
     '<div class="scoreboard">' + scorecards + '<div class="scorecard bank"><span>' + icon('trophy') + ' Round bank</span><strong>' + bank(session) + '</strong></div></div>' +
     '<div class="console-grid"><div class="board-column"><div class="section-heading"><h2>Game board</h2>' +
     button('fullscreen', icon('expand') + ' Fullscreen', 'quiet small') + '</div>' + board() +
@@ -638,7 +639,27 @@ app.addEventListener('click', async (event) => {
         row.append(input, copy);
         list.append(row);
       }
+      const playerLink = new URL(links[0]);
+      playerLink.search = '?join=' + new URL(links[0]).searchParams.get('room');
+      dialog.querySelector('.join-link').value = playerLink.href;
+      dialog.querySelector('.copy-join').onclick = async event => {
+        try { await navigator.clipboard.writeText(playerLink.href); event.currentTarget.textContent = 'Copied'; }
+        catch { dialog.querySelector('.join-link').select(); event.currentTarget.textContent = 'Select and copy'; }
+      };
+      const roomId = new URL(links[0]).searchParams.get('room');
+      const secret = sessionStorage.getItem('friendly-feud-share-key');
+      const refreshPlayers = async () => {
+        if (!dialog.open) return;
+        const response = await fetch('./api/live/' + roomId + '/players', { headers: { Authorization: 'Bearer ' + secret } });
+        if (!response.ok) return;
+        const { players } = await response.json();
+        dialog.querySelector('.player-list').textContent = players.length ? players.map(p => p.name).join(' · ') : 'No players joined yet';
+      };
+      dialog.addEventListener('close', () => clearInterval(dialog.playerTimer), { once: true });
+      clearInterval(dialog.playerTimer);
+      dialog.playerTimer = setInterval(refreshPlayers, 3000);
       dialog.showModal();
+      refreshPlayers();
     } catch (error) { tell(error.message); }
     finally { control.disabled = false; }
     return;
@@ -783,7 +804,22 @@ document.addEventListener('fullscreenchange', () => {
   if (!document.fullscreenElement) document.body.classList.remove('board-fullscreen');
 });
 
-if (remote) {
+if (joining) {
+  const id = params.get('join');
+  app.innerHTML = '<main class="join-room"><div class="join-card">' + roundLogo(sample, 'classic', 'join-logo') +
+    '<h1>Join the game</h1><p>Enter your name to watch the live board.</p><form id="join-form"><label>Your name<input name="name" required maxlength="32" autocomplete="name"></label><button class="primary">Join room</button></form><p id="join-error" role="alert"></p></div></main>';
+  document.querySelector('#join-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    const name = new FormData(event.currentTarget).get('name');
+    const response = await fetch('./api/live/' + encodeURIComponent(id) + '/players', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name }),
+    });
+    if (!response.ok) { document.querySelector('#join-error').textContent = 'Room unavailable. Ask the host for a new link.'; return; }
+    const next = new URL(location.href);
+    next.search = '?room=' + id;
+    location.replace(next.href);
+  });
+} else if (remote) {
   const status = document.querySelector('#connection');
   status.textContent = 'Connecting to the host…';
   document.body.classList.add('presentation');

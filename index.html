@@ -9,7 +9,7 @@
 <script type="module" src="./app.js"></script>
 </head>
 <body><div id="app"></div><div id="notice" role="status" aria-live="polite"></div><div id="connection" role="status"></div>
-<dialog id="share-dialog"><h2>Share player display</h2>
-<p>Open the link on your TV or tablet. For a game running on your laptop, connect both devices to the same network and choose your Wi-Fi or Ethernet address.</p>
-<div class="link-list"></div><form method="dialog"><button class="secondary">Done</button></form></dialog></body>
+<dialog id="share-dialog"><h2>Invite players</h2>
+<p>Send the join link to players. They can watch the board, while you control the game. Use the display link on a TV or projector.</p>
+<div class="link-list"></div><label>Player join link<input class="join-link" readonly onclick="this.select()"></label><button type="button" class="secondary copy-join">Copy join link</button><p>Joined players: <span class="player-list">No players joined yet</span></p><form method="dialog"><button class="secondary">Done</button></form></dialog></body>
 </html>
