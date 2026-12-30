@@ -94,6 +94,7 @@ nav button.current { background: #21283b; color: var(--text); }
 .danger { color: #ff9cae; background: #362032; border-color: #5a2e46; }
 .danger:hover:not(:disabled) { background: #55283e; }
 .award-buttons { margin-top: 8px; }
+.award-control > .quiet { margin-top: 10px; }
 .team-award { color: var(--team); background: color-mix(in srgb, var(--team) 10%, #101523); border-color: color-mix(in srgb, var(--team) 35%, #202842); padding: 7px; font-size: 12px; font-weight: 750; overflow-wrap: anywhere; }
 .team-award:hover, .team-award.awarded { background: var(--team); color: #12172a; }
 .secret { font-size: 13px; color: #c0ccea; overflow-wrap: anywhere; }
