@@ -317,7 +317,7 @@ function board() {
     return player || reverse ? '<div class="' + css + '">' + content + '</div>' :
       button('answer', content, css, 'data-index="' + i + '" aria-label="' + (visible ? 'Hide' : 'Reveal') + ' answer ' + (i + 1) + '"');
   }).join('');
-  return '<section class="stage ' + (round.answers.length > 8 ? 'dense' : '') + '" aria-label="Game board">' +
+  return '<section class="stage ' + (round.answers.length > 6 ? 'dense' : '') + '" aria-label="Game board">' +
     '<div class="stage-top"><span>ROUND ' + String(session.roundNumber ?? index + 1).padStart(2, '0') + '</span><span>' +
     roundLogo(config, round.mode, 'stage-logo') + (config.title !== sample.title ? '<span>' + esc(config.title) + '</span>' : '') +
     '</span><span>' + round.multiplier + '× POINTS</span></div>' +

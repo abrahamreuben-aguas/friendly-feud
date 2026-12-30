@@ -401,6 +401,24 @@ button.answer-tile:hover { border-color: var(--accent); filter: brightness(1.13)
 .screen-scores > div:last-child { text-align: right; justify-content: flex-end; }
 .board-team { display: flex; flex-wrap: wrap; gap: .45em; }
 .board-team .team-total { flex-wrap: wrap; }
+
+/* Seven or more answers need space for additional rows and the score footer. */
+.stage.dense {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: max(5px, 1cqw);
+}
+.stage.dense .stage-question { margin: 0; }
+.stage.dense .stage-question h2 { font-size: clamp(18px, 3.8cqw, 56px); }
+.stage.dense .mode-tag { margin-bottom: 4px; }
+.stage.dense .answer-grid {
+  grid-template-rows: repeat(var(--answer-rows), minmax(0, 1fr));
+  gap: max(4px, .7cqw);
+  margin: 0;
+  min-height: 0;
+}
+.stage.dense .answer-tile { min-height: 0; padding: 2px 8px; }
+.stage.dense .stage-footer { min-width: 0; }
 .overall-winner .winner-content h2 { overflow: hidden; }
 @media (max-width: 590px) { .scoreboard { grid-template-columns: repeat(2, minmax(0, 1fr)); } .scoreboard .bank { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; } }
 
