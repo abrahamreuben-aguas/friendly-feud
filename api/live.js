@@ -6,8 +6,8 @@ const idPattern = /^[a-f0-9]{16}$/;
 const secretPattern = /^Bearer ([a-f0-9]{48})$/;
 
 async function redis(...command) {
-  const endpoint = process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  const endpoint = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
+  const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
   if (!endpoint || !token) throw new Error('Redis is not configured');
   const response = await fetch(endpoint, {
     method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
