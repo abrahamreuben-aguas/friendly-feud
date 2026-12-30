@@ -54,17 +54,16 @@ export function livePublisher(getSession, onProblem) {
 }
 
 export function watchRoom(id, onState, onStatus) {
-  function connect() {
-    const stream = new EventSource('./api/live/' + encodeURIComponent(id));
-    stream.onmessage = event => {
-      onState(JSON.parse(event.data));
+  async function connect() {
+    try {
+      const response = await fetch('./api/live/' + encodeURIComponent(id) + '?poll=1', { cache: 'no-store' });
+      if (!response.ok) throw Error();
+      onState(await response.json());
       onStatus('');
-    };
-    stream.onerror = () => {
-      stream.close();
+    } catch {
       onStatus('Waiting for the host connection…');
-      setTimeout(connect, 2500);
-    };
+    }
+    setTimeout(connect, 2500);
   }
   connect();
 }

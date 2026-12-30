@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "outputDirectory": "public",
+  "rewrites": [
+    { "source": "/api/live/:room/players", "destination": "/api/live?room=:room&players=1" },
+    { "source": "/api/live/:room", "destination": "/api/live?room=:room" },
+    { "source": "/", "destination": "/index.html" }
+  ]
+}

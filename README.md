@@ -45,6 +45,14 @@ Under **Game editor → Sound effects**, select a short MP3, WAV, Ogg, or M4A fi
 
 ## Deploy
 
+### Vercel
+
+Import this GitHub repository as a Vercel project with the **Other** framework preset. The `npm run build` script copies the browser files into `public/`; `api/live.js` provides the room API. Add an Upstash Redis database through the Vercel Marketplace and connect it to the project. The integration must provide `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` to Production. Redeploy after connecting storage.
+
+Open the production URL as host and choose **Create / invite room**. The TV and player links point to that URL. Room boards and joined player names live in Redis for 24 hours after the host's last update; the host tab refreshes active rooms periodically. The complete game configuration and progress still live in the host browser's local storage, so keep that browser for the duration of a game. Live displays poll every 2.5 seconds.
+
+### Render or another Node host
+
 For online rooms, deploy this directory to a single Node.js 20+ service and use `npm start`. A `render.yaml` Blueprint is included for Render's free web service: connect the GitHub repository in Render, create a Blueprint from it, and open the resulting HTTPS URL as host. The server listens on the configured `PORT` (default 4173). Serve the site and its `/api/live` endpoints from the same origin at the site root. Configure any reverse proxy to pass through streaming responses without buffering.
 
 The host's game configuration and progress remain in that browser's local storage. The server keeps live room boards and joined names in memory; they reset on a server restart or after 24 hours without host updates. Keep one server instance and the host tab open during a game. A persistent database and host accounts would be needed for games that survive restarts or for hosting from a new device.

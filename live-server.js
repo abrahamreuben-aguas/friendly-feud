@@ -14,6 +14,28 @@ function prune() {
   }
 }
 
+export function sanitizeBoard(state) {
+  if (!state?.config?.rounds?.[0] || !state.rounds?.[0] || !Array.isArray(state.adjustments)) throw Error('Invalid board');
+  const config = normalize({ ...state.config, rounds: [state.config.rounds[0]], sounds: {} });
+  const live = state.rounds[0];
+  const revealed = config.rounds[0].answers.flatMap((_, i) => live.revealed?.includes(i) ? [i] : []);
+  return {
+    roundResult: state.roundResult && [0, 1].includes(state.roundResult.team) ? {
+      team: state.roundResult.team, round: number(state.roundResult.round, 1, 100),
+      points: number(state.roundResult.points, 0, 1e12)
+    } : null,
+    started: state.started !== false, finished: !!state.finished,
+    celebration: state.celebration && typeof state.celebration.id === 'string' ? {
+      team: state.celebration.team === 0 || state.celebration.team === 1 ? state.celebration.team : null,
+      id: state.celebration.id.slice(0, 80), time: number(state.celebration.time, 0, Number.MAX_SAFE_INTEGER)
+    } : null,
+    config, index: 0, roundNumber: number(state.roundNumber, 1, 100),
+    rounds: [{ revealed, teamStrikes: [strikesForTeam(live, 0), strikesForTeam(live, 1)], activeTeam: live.activeTeam === 1 ? 1 : 0, strikes: number(live.strikes, 0, 3), question: !!live.question, winner: null }],
+    preferences: { motion: !!state.preferences?.motion },
+    adjustments: [0, 1].map(i => number(state.adjustments[i], -1e12, 1e12)),
+  };
+}
+
 export async function serveLive(req, res, url) {
   prune();
   res.setHeader('Cache-Control', 'no-store');
@@ -32,26 +54,7 @@ export async function serveLive(req, res, url) {
     }
     let payload;
     try {
-      const state = JSON.parse(Buffer.concat(chunks).toString());
-      if (!state?.config?.rounds?.[0] || !state.rounds?.[0] || !Array.isArray(state.adjustments)) throw Error();
-      const config = normalize({ ...state.config, rounds: [state.config.rounds[0]], sounds: {} });
-      const live = state.rounds[0];
-      const revealed = config.rounds[0].answers.flatMap((_, i) => live.revealed?.includes(i) ? [i] : []);
-      payload = JSON.stringify({
-        roundResult: state.roundResult && [0, 1].includes(state.roundResult.team) ? {
-          team: state.roundResult.team, round: number(state.roundResult.round, 1, 100),
-          points: number(state.roundResult.points, 0, 1e12)
-        } : null,
-        started: state.started !== false, finished: !!state.finished,
-        celebration: state.celebration && typeof state.celebration.id === 'string' ? {
-          team: state.celebration.team === 0 || state.celebration.team === 1 ? state.celebration.team : null,
-          id: state.celebration.id.slice(0, 80), time: number(state.celebration.time, 0, Number.MAX_SAFE_INTEGER)
-        } : null,
-        config, index: 0, roundNumber: number(state.roundNumber, 1, 100),
-        rounds: [{ revealed, teamStrikes: [strikesForTeam(live, 0), strikesForTeam(live, 1)], activeTeam: live.activeTeam === 1 ? 1 : 0, strikes: number(live.strikes, 0, 3), question: !!live.question, winner: null }],
-        preferences: { motion: !!state.preferences?.motion },
-        adjustments: [0, 1].map(i => number(state.adjustments[i], -1e12, 1e12)),
-      });
+      payload = JSON.stringify(sanitizeBoard(JSON.parse(Buffer.concat(chunks).toString())));
     } catch { return res.writeHead(400).end(); }
     room ??= { clients: new Set(), players: new Map() };
     room.updated = Date.now();
@@ -88,6 +91,9 @@ export async function serveLive(req, res, url) {
   const id = /^\/api\/live\/([a-f0-9]{16})$/.exec(url.pathname)?.[1];
   const room = rooms.get(id);
   if (!room) return res.writeHead(404).end();
+  if (req.method === 'GET' && url.searchParams.has('poll')) {
+    return res.writeHead(200, { 'Content-Type': 'application/json' }).end(room.payload);
+  }
   if (req.method !== 'GET') return res.writeHead(405).end();
   if (room.clients.size >= 32) return res.writeHead(503).end();
   res.writeHead(200, { 'Content-Type': 'text/event-stream', 'X-Accel-Buffering': 'no' });
