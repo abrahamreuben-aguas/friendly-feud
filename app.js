@@ -30,6 +30,9 @@ function restore() {
     const saved = JSON.parse(localStorage.getItem(key));
     if (saved?.config && saved.rounds?.length === saved.config.rounds.length) {
       session = saved;
+      delete session.config.fastMoney;
+      delete session.fast;
+      delete session.fastComplete;
       session.rounds.forEach((round, index) => {
         if (round.winner !== null && !Number.isFinite(round.awardedPoints)) round.awardedPoints = bank(session, index);
       });
@@ -409,7 +412,7 @@ function editor() {
       input('answer-text', answer.text, 'data-index="' + i + '" aria-label="Answer ' + (i + 1) + '"') +
       input('answer-points', answer.points, 'type="number" min="0" max="9999" data-index="' + i + '" aria-label="Points for answer ' + (i + 1) + '"') +
       button('delete-answer', '×', 'quiet', 'data-index="' + i + '" aria-label="Delete answer ' + (i + 1) + '" ' + (round.answers.length === 1 ? 'disabled' : '')) + '</div>').join('') +
-    '</div></section><section class="panel editor-panel appearance"><div class="section-heading"><h2>Appearance</h2></div><div class="form-row"><label>Game title' +
+    '</section><section class="panel editor-panel appearance"><div class="section-heading"><h2>Appearance</h2></div><div class="form-row"><label>Game title' +
     input('title', draft.title) + '</label><label>Gold accent' + input('accent', draft.accent, 'type="color"') +
     '</label><label>Board color' + input('blue', draft.blue, 'type="color"') + '</label></div><div class="form-row">' +
     asset('logo', 'Logo') + asset('background', 'Board background') + '</div><h3>Sound effects</h3><div class="form-row">' +

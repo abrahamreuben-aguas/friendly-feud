@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { bank, normalize, sample, scores, start } from './game.js';
+import { bank, normalize, sample, scores, start, publicBoard } from './game.js';
 
 test('revealing remaining answers after an award preserves the awarded score', () => {
   const session = start(sample);
@@ -76,7 +76,7 @@ test('shared board omits secrets, hidden answers and other rounds', async () => 
 });
 
 test('each team keeps its round strikes when the host switches teams', async () => {
-  const { selectStrikeTeam, publicBoard } = await import('./game.js');
+  const { selectStrikeTeam } = await import('./game.js');
   const session = start(sample);
   const round = session.rounds[0];
   round.strikes = 2;

@@ -403,6 +403,7 @@ button.answer-tile:hover { border-color: var(--accent); filter: brightness(1.13)
 .board-team { display: flex; flex-wrap: wrap; gap: .45em; }
 .board-team .team-total { flex-wrap: wrap; }
 
+
 /* Seven or more answers need space for additional rows and the score footer. */
 .stage.dense {
   display: grid;
@@ -425,3 +426,46 @@ button.answer-tile:hover { border-color: var(--accent); filter: brightness(1.13)
 
 .overall-winner .final-scores > div { grid-template-columns: minmax(0, 1fr); }
 .overall-winner .final-scores span { width: 100%; min-width: 0; }
+
+/* Keep the board's content in flow when its available space is limited. */
+.stage > .stage-top, .stage > .stage-question,
+.stage > .answer-grid, .stage > .stage-footer { flex-shrink: 0; }
+.stage, .player-wrap .stage, .board-fullscreen .stage { min-height: min-content; }
+.stage-footer { gap: 8px 16px; }
+.board-team { min-width: 0; }
+.board-team .team-total { min-width: 0; }
+
+@container (max-width: 700px) {
+  .stage-top { font-size: 9px; gap: 4px; }
+  .stage-top > span:nth-child(2) { gap: 4px; font-size: 12px; }
+  .stage-logo, .stage.dense .stage-logo { height: 34px; max-width: 18cqw; }
+  .stage-question, .stage.dense .stage-question { margin: 6px 0; }
+  .stage-question h2, .stage.dense .stage-question h2 { font-size: clamp(19px, 4.7cqw, 33px); max-width: 96%; }
+  .answer-grid, .stage.dense .answer-grid { gap: 7px; margin: 0; grid-template-rows: repeat(var(--answer-rows), auto); }
+  .answer-tile, .stage.dense .answer-tile { min-height: 38px; padding: 5px 7px; gap: 6px; }
+  .answer-text, .dense .answer-text { font-size: clamp(12px, 2.8cqw, 19px); }
+  .stage-footer { margin-top: 5px; padding: 7px 0 3px; font-size: 11px; letter-spacing: .03em; flex-wrap: nowrap; }
+  .board-team { gap: 4px; }
+  .board-team .strike-marks { font-size: 15px; }
+  .stage-footer strong { font-size: 16px; }
+}
+
+@media (max-width: 760px) {
+  .stage, .player-wrap .stage, .board-fullscreen .stage {
+    aspect-ratio: auto;
+    min-height: min-content;
+    padding: 16px;
+    gap: 9px;
+  }
+  .player-wrap .stage, .board-fullscreen .stage { width: 100%; }
+  .stage.dense { grid-template-rows: auto auto auto auto; }
+  .player-wrap, .board-fullscreen .board-column { padding: 8px; }
+}
+
+@container (max-width: 400px) {
+  .stage-footer { flex-wrap: wrap; }
+  .board-team { flex: 1 1 100%; }
+  .board-team:nth-child(2) { justify-content: flex-start; }
+  .answer-tile, .stage.dense .answer-tile { padding: 4px; gap: 4px; }
+  .stage .slot { min-width: 18px; height: 18px; font-size: 10px; }
+}
