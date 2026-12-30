@@ -108,8 +108,8 @@ export function bank(session, index = session.index) {
 
 export function scores(session) {
   const result = [...session.adjustments];
-  session.rounds.forEach(({ winner }, index) => {
-    if (winner === 0 || winner === 1) result[winner] += bank(session, index);
+  session.rounds.forEach(({ winner, awardedPoints }, index) => {
+    if (winner === 0 || winner === 1) result[winner] += Number.isFinite(awardedPoints) ? awardedPoints : bank(session, index);
   });
   return result;
 }

@@ -2,6 +2,17 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { bank, normalize, sample, scores, start } from './game.js';
 
+test('revealing remaining answers after an award preserves the awarded score', () => {
+  const session = start(sample);
+  const state = session.rounds[0];
+  state.revealed = [0];
+  state.awardedPoints = bank(session);
+  state.winner = 0;
+  state.revealed = session.config.rounds[0].answers.map((_, i) => i);
+  assert.deepEqual(scores(session), [state.awardedPoints, 0]);
+  assert.ok(bank(session) > state.awardedPoints);
+});
+
 test('classic reveals update the multiplied bank and awarded score', () => {
   const session = start(sample);
   session.index = 1;

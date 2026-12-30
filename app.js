@@ -28,7 +28,12 @@ let showStrike = false;
 function restore() {
   try {
     const saved = JSON.parse(localStorage.getItem(key));
-    if (saved?.config && saved.rounds?.length === saved.config.rounds.length) session = saved;
+    if (saved?.config && saved.rounds?.length === saved.config.rounds.length) {
+      session = saved;
+      session.rounds.forEach((round, index) => {
+        if (round.winner !== null && !Number.isFinite(round.awardedPoints)) round.awardedPoints = bank(session, index);
+      });
+    }
   } catch {
     // The application can run without storage.
   }
@@ -367,7 +372,8 @@ function host() {
     '<div class="control-section award-control"><h3>Award round</h3><div class="award-buttons">' +
     config.teams.map((team, i) => button('award', esc(team), 'team-award team-' + i + (live.winner === i ? ' awarded' : ''),
       'data-team="' + i + '" aria-pressed="' + (live.winner === i) + '"')).join('') +
-    '</div>' + (live.winner !== null ? button('unaward', 'Clear round award', 'quiet small') : '') + '</div></aside></div>' +
+    '</div>' + (live.winner !== null ? button('unaward', 'Clear round award', 'quiet small') : '') +
+    '</div><div class="control-section">' + button('restart-round', 'Restart round', 'secondary full') + '</div></aside></div>' +
     (index === config.rounds.length - 1 || session.finished ? '<div class="finish-controls">' +
       button(session.finished ? 'resume' : 'finish', session.finished ? 'Back to game' : icon('trophy') + ' Finish game · Show winner', 'primary') + '</div>' : '') +
     '<div class="utility"><div>' +
@@ -751,10 +757,16 @@ app.addEventListener('click', async (event) => {
       if (after > before) sound('wrong');
       break;
     }
+    case 'restart-round':
+      if (!confirm('Restart this round? Its reveals, strikes and award will be cleared.')) return;
+      session.rounds[session.index] = { revealed: [], strikes: 0, winner: null, question: false };
+      session.roundResult = null; session.celebration = null; session.finished = false;
+      break;
     case 'award':
+      if (state.winner === null || !Number.isFinite(state.awardedPoints)) state.awardedPoints = bank(session);
       state.winner = Number(team);
       session.celebration = { id: String(Date.now()) + Math.random(), time: Date.now(), team: Number(team) };
-      session.roundResult = { team: Number(team), round: session.index + 1, points: bank(session) };
+      session.roundResult = { team: Number(team), round: session.index + 1, points: state.awardedPoints };
       sound('intro', true);
       break;
     case 'finish':
@@ -764,7 +776,7 @@ app.addEventListener('click', async (event) => {
       break;
     case 'resume': stopClip(); session.finished = false; session.roundResult = null; session.celebration = null; break;
     case 'hide-result': session.roundResult = null; session.celebration = null; break;
-    case 'unaward': session.roundResult = null; session.celebration = null; state.winner = null; break;
+    case 'unaward': session.roundResult = null; session.celebration = null; state.winner = null; delete state.awardedPoints; break;
     case 'adjust': session.adjustments[team] += Number(delta); break;
     case 'previous':
     case 'next':
